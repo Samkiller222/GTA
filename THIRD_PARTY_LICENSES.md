@@ -2,7 +2,7 @@
 
 ## GTA VI Map Tiles and Landmarks Data — gtadb.org
 
-- **What:** the base map tiles in `public/tiles/` (zoom levels 0 to 5 of the "day" tile set), the place list in `public/data/places.json`, and the positions and names of the pins in `src/data/locations.json` that carry a `"source": "gtadb:…"` field.
+- **What:** the base map tiles in `public/tiles/` (zoom levels 0 to 6 of the "day" tile set, leaving out tiles that are plain ocean), the place list in `public/data/places.json`, and the positions and names of the pins in `src/data/locations.json` that carry a `"source": "gtadb:…"` field.
 - **Source:** https://map.gtadb.org, repository https://github.com/rolux/gtadb.org
 - **License:** Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
 - **Attribution:** "GTA VI Map Tiles (CC BY 4.0) — https://map.gtadb.org", "GTA VI Landmarks Data (CC BY 4.0) — https://map.gtadb.org". © gtadb.org and contributors.

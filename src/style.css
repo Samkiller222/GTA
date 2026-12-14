@@ -102,7 +102,7 @@ button.done { background: #1f3b2a; border-color: var(--ok); color: var(--ok); }
 .leaflet-popup-content { margin: 12px 14px; }
 .leaflet-container a.leaflet-popup-close-button { color: var(--muted); }
 .leaflet-container { font: inherit; }
-#map.leaflet-container { background: #0d2a3b; }
+#map.leaflet-container { background: #2f90b0; }
 .leaflet-control-attribution { background: rgba(11,15,23,.7) !important; color: var(--muted) !important; }
 .leaflet-bar a { background: var(--panel); color: var(--text); border-color: var(--line); }
 .popup h3 { margin: 4px 0 6px; font-size: 16px; }
@@ -200,3 +200,4 @@ code { background: var(--panel-2); padding: 1px 5px; border-radius: 4px; }
 .search-results { display: flex; flex-direction: column; gap: 3px; }
 .search-results:empty { display: none; }
 .place-hit { text-align: left; font-size: 13px; padding: 5px 8px; }
+.info-src { font-size: 11px; color: var(--muted); margin: 2px 0 4px; }

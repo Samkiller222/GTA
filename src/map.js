@@ -28,7 +28,7 @@ const landBounds = L.latLngBounds([-870, 150], [-150, 690]);
 const map = L.map('map', {
   crs: L.CRS.Simple,
   minZoom: -1,
-  maxZoom: 8,
+  maxZoom: 7,
   zoomSnap: 0.5,
   maxBounds: bounds.pad(0.1),
   zoomControl: false,
@@ -36,7 +36,27 @@ const map = L.map('map', {
 });
 L.control.zoom({ position: 'topright' }).addTo(map);
 map.attributionControl.setPrefix(false);
-L.tileLayer(MAP.tiles, {
+// Only request tiles that exist and aren't plain ocean: everything else is drawn
+// by the map's ocean-coloured background, so there are no 404s or empty requests.
+const TileLayer = L.TileLayer.extend({
+  createTile(coords, done) {
+    if (!hasTile(coords)) {
+      const blank = document.createElement('div');
+      setTimeout(() => done(null, blank), 0);
+      return blank;
+    }
+    return L.TileLayer.prototype.createTile.call(this, coords, done);
+  },
+});
+let tileIndex = null;
+function hasTile({ x, y, z }) {
+  const t = tileIndex?.[z];
+  if (!t) return !tileIndex; // index not loaded yet: just try
+  const i = (y - t.y0) * t.w + (x - t.x0);
+  if (x < t.x0 || y < t.y0 || x >= t.x0 + t.w || y >= t.y0 + t.h) return false;
+  return (t.bytes[i >> 3] >> (i & 7)) & 1;
+}
+const tiles = new TileLayer(MAP.tiles, {
   tileSize: 256,
   minNativeZoom: 0,
   maxNativeZoom: MAP.maxNativeZoom,
@@ -44,12 +64,22 @@ L.tileLayer(MAP.tiles, {
   maxZoom: 8,
   bounds,
   noWrap: true,
+  keepBuffer: 4,
+  updateWhenZooming: false,
   attribution: MAP.attribution,
-}).addTo(map);
+});
+fetch('tiles/index.json')
+  .then((r) => r.json())
+  .then((idx) => {
+    for (const z of Object.keys(idx)) idx[z].bytes = Uint8Array.from(atob(idx[z].bits), (c) => c.charCodeAt(0));
+    tileIndex = idx;
+  })
+  .catch(() => {})
+  .finally(() => tiles.addTo(map));
 map.fitBounds(landBounds);
 
 document.querySelector('#placeholderNotice').innerHTML =
-  '<strong>About the pins.</strong> Shops, banks, jewelers and other services sit on real named places from the community map. Trophy steps that need an exact in-game spot (meditation, drone races, strangers) are not mapped yet. Dashed pins have not been checked in-game.';
+  '<strong>About the pins.</strong> Pins sit on real named places from the community map, using locations reported by trophy guides. Ones marked <em>Approximate</em> are in the right area but not on the exact spot. Dashed pins have not been checked in-game yet.';
 
 // Region labels
 const labelLayer = L.layerGroup().addTo(map);
@@ -116,7 +146,8 @@ function popupHtml(pin) {
       <div class="popup-cat" style="--c:${cat.color}">${cat.glyph} ${escapeHtml(cat.label)}${regionName ? ` · <span class="region">${escapeHtml(regionName)}</span>` : ''}</div>
       <h3>${escapeHtml(pin.title)}</h3>
       <p>${escapeHtml(pin.description)}</p>
-      ${pin.verified ? '<span class="badge ok">Checked in-game</span>' : pin.basis === 'best-guess' ? '<span class="badge warn">Best guess</span>' : pin.custom ? '<span class="badge warn">Your pin</span>' : '<span class="badge info">Real place, not yet checked in-game</span>'}
+      ${pin.verified ? '<span class="badge ok">Checked in-game</span>' : pin.basis === 'best-guess' ? '<span class="badge warn">Best guess</span>' : pin.basis === 'approximate' ? '<span class="badge warn">Approximate: right area, exact spot not pinned</span>' : pin.custom ? '<span class="badge warn">Your pin</span>' : '<span class="badge info">Real place, not yet checked in-game</span>'}
+      ${pin.info ? `<div class="info-src">Location info: ${escapeHtml(pin.info)}${pin.source ? ' · position: gtadb.org' : ''}</div>` : ''}
       ${linked.map((t) => `<a class="trophy-link tier-${t.tier}" href="./trophies.html#${t.id}">🏆 ${escapeHtml(t.name)}</a>`).join('')}
       <div class="popup-actions">
         <button data-act="found" data-id="${escapeHtml(pin.id)}" class="${found ? 'done' : 'primary'}">${found ? '✓ Found' : 'Mark as found'}</button>
