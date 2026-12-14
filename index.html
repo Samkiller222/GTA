@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leonida Atlas · GTA VI interactive map</title>
+  <meta name="description" content="Unofficial interactive map of Leonida with collectible and trophy pins." />
+</head>
+<body class="page-map">
+  <nav id="topnav"></nav>
+  <div class="map-layout">
+    <aside id="sidebar" class="sidebar">
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle filters">☰</button>
+      <div class="sidebar-body">
+        <div id="placeholderNotice" class="notice"></div>
+        <input id="search" type="search" placeholder="Search pins…" autocomplete="off" />
+        <div id="trophyFilter" class="trophy-filter" hidden></div>
+        <div class="progress-box">
+          <div class="progress-label"><span>Found</span><span id="foundCount">0 / 0</span></div>
+          <div class="bar"><div id="foundBar"></div></div>
+        </div>
+        <div class="toggles">
+          <label><input type="checkbox" id="hideFound" /> Hide found pins</label>
+          <label><input type="checkbox" id="verifiedOnly" /> Only verified locations</label>
+        </div>
+        <div class="row-buttons">
+          <button id="showAll">Show all</button>
+          <button id="hideAll">Hide all</button>
+        </div>
+        <div id="categories"></div>
+        <div class="tools">
+          <h3>Tools</h3>
+          <button id="addPin" class="primary">＋ Add my own pin</button>
+          <div class="row-buttons">
+            <button id="exportBtn">Export progress</button>
+            <button id="importBtn">Import</button>
+            <input id="importFile" type="file" accept="application/json" hidden />
+          </div>
+          <p class="coords">Cursor: <span id="coords">–</span></p>
+        </div>
+      </div>
+    </aside>
+    <main id="map" class="map"></main>
+  </div>
+  <script type="module" src="/src/map.js"></script>
+</body>
+</html>

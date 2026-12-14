@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leonida Atlas · GTA VI trophy guide</title>
+  <meta name="description" content="Every GTA VI PlayStation trophy, what it needs, and a platinum roadmap." />
+</head>
+<body class="page-trophies">
+  <nav id="topnav"></nav>
+  <main class="trophy-page">
+    <header class="trophy-header">
+      <div>
+        <h1>Trophy guide</h1>
+        <p class="sub">All 55 PlayStation trophies for Grand Theft Auto VI, what each needs, and a route to the platinum.</p>
+      </div>
+      <div class="trophy-progress">
+        <div class="big" id="earnedCount">0 / 55</div>
+        <div class="bar"><div id="earnedBar"></div></div>
+        <div id="tierCounts" class="tier-counts"></div>
+      </div>
+    </header>
+
+    <section class="roadmap">
+      <h2>Platinum roadmap</h2>
+      <ol>
+        <li><strong>Play the story.</strong> Thirteen trophies come from story missions and chapters. Grab meditation spots and stranger strands as they appear, and keep a backup manual save before big story choices.</li>
+        <li><strong>Crime spree with your partner.</strong> Bank vaults, the armored truck, a 3-shop chain, losing 4 stars together, the undetected jewelry job and all 9 gang operations.</li>
+        <li><strong>Activities.</strong> One go at each of the 9 activity types, 14 drone races, 20 different races, gold on all 42 shooting challenges, Cal's fishing challenge and an arcade game.</li>
+        <li><strong>Clean-up.</strong> Collectible cards, 100 WAiNK spots, 100 vehicles, garages, spending and laundering totals, uncovering the whole map, then 100% completion for the last gold and the platinum.</li>
+      </ol>
+      <p class="hint">Reported time to platinum is roughly 150 to 200 hours, with no difficulty-based trophies. Treat this as an estimate until more players have finished.</p>
+    </section>
+
+    <section class="filters">
+      <input id="tsearch" type="search" placeholder="Search trophies…" />
+      <select id="tierSel"><option value="">All tiers</option><option value="platinum">Platinum</option><option value="gold">Gold</option><option value="silver">Silver</option><option value="bronze">Bronze</option></select>
+      <select id="catSel"><option value="">All types</option></select>
+      <select id="statusSel"><option value="">Any data status</option><option value="confirmed">Confirmed</option><option value="partial">Partly confirmed</option><option value="unknown">Needs info</option></select>
+      <label><input type="checkbox" id="hideEarned" /> Hide earned</label>
+      <label><input type="checkbox" id="showSpoilers" /> Show hidden (spoiler) trophies</label>
+    </section>
+
+    <div id="trophyList" class="trophy-list"></div>
+
+    <footer class="sources" id="sources"></footer>
+  </main>
+  <script type="module" src="/src/trophies.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+[
+  { "id": "trophy-spot",    "label": "One-off trophy spots",   "group": "Trophies",     "color": "#f5c542", "glyph": "★" },
+  { "id": "stranger",       "label": "Stranger strands",       "group": "Trophies",     "color": "#e86a92", "glyph": "?" },
+  { "id": "meditation",     "label": "Meditation spots",       "group": "Collectibles", "color": "#9b7bff", "glyph": "◎" },
+  { "id": "card",           "label": "Collectible cards",      "group": "Collectibles", "color": "#4fd1c5", "glyph": "▣" },
+  { "id": "waink",          "label": "WAiNK locations",        "group": "Collectibles", "color": "#5fb4ff", "glyph": "◉" },
+  { "id": "activity",       "label": "Activities",             "group": "Activities",   "color": "#7bd88f", "glyph": "◆" },
+  { "id": "drone-race",     "label": "Top Fun drone races",    "group": "Activities",   "color": "#a3e635", "glyph": "✈" },
+  { "id": "race",           "label": "Races",                  "group": "Activities",   "color": "#facc15", "glyph": "⚑" },
+  { "id": "shooting-range", "label": "Shooting ranges",        "group": "Activities",   "color": "#fb923c", "glyph": "⌖" },
+  { "id": "fishing",        "label": "Fishing",                "group": "Activities",   "color": "#38bdf8", "glyph": "≈" },
+  { "id": "arcade",         "label": "Arcades",                "group": "Activities",   "color": "#c084fc", "glyph": "▶" },
+  { "id": "bank",           "label": "Bank vaults",            "group": "Crime",        "color": "#ef4444", "glyph": "$" },
+  { "id": "gang-op",        "label": "Gang operations",        "group": "Crime",        "color": "#dc2626", "glyph": "✖" },
+  { "id": "shop",           "label": "Robbable shops",         "group": "Crime",        "color": "#f97316", "glyph": "⌂" },
+  { "id": "jewelry",        "label": "Jewelry stores",         "group": "Crime",        "color": "#f472b6", "glyph": "◇" },
+  { "id": "garage",         "label": "Garage properties",      "group": "Property",     "color": "#94a3b8", "glyph": "▤" },
+  { "id": "custom",         "label": "My pins",                "group": "Mine",         "color": "#ffffff", "glyph": "+" }
+]
