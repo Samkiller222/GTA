@@ -13,7 +13,13 @@
       <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle filters">☰</button>
       <div class="sidebar-body">
         <div id="placeholderNotice" class="notice"></div>
+        <div id="layerSwitch" class="layer-switch" role="group" aria-label="Pin set">
+          <button data-layer="all">All pins</button>
+          <button data-layer="trophy">Trophy events</button>
+          <button data-layer="items">Items</button>
+        </div>
         <input id="search" type="search" placeholder="Search pins…" autocomplete="off" />
+        <div id="searchResults" class="search-results"></div>
         <div id="trophyFilter" class="trophy-filter" hidden></div>
         <div class="progress-box">
           <div class="progress-label"><span>Found</span><span id="foundCount">0 / 0</span></div>
@@ -21,13 +27,15 @@
         </div>
         <div class="toggles">
           <label><input type="checkbox" id="hideFound" /> Hide found pins</label>
-          <label><input type="checkbox" id="verifiedOnly" /> Only verified locations</label>
+          <label><input type="checkbox" id="verifiedOnly" /> Only pins checked in-game</label>
+          <label><input type="checkbox" id="showPlaces" /> Show all named places (community map)</label>
         </div>
         <div class="row-buttons">
           <button id="showAll">Show all</button>
           <button id="hideAll">Hide all</button>
         </div>
         <div id="categories"></div>
+        <div id="byTrophy" class="by-trophy" hidden></div>
         <div class="tools">
           <h3>Tools</h3>
           <button id="addPin" class="primary">＋ Add my own pin</button>

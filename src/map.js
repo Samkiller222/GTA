@@ -17,40 +17,81 @@ let trophyFilter = params.get('trophy');
 if (trophyFilter && !trophyById[trophyFilter]) trophyFilter = null;
 
 // ---- Map setup -------------------------------------------------------------
-const { width: W, height: H } = MAP;
-const toLatLng = (x, y) => L.latLng(H - y, x);
-const fromLatLng = (ll) => ({ x: Math.round(ll.lng), y: Math.round(H - ll.lat) });
+// World units (X east, Y north) <-> Leaflet CRS.Simple, where 1 unit = 1 zoom-0 tile pixel.
+const SCALE = MAP.worldSize / 1024;
+const toLatLng = (X, Y) => L.latLng(-(MAP.zero - Y) / SCALE, (X + MAP.zero) / SCALE);
+const fromLatLng = (ll) => ({ X: Math.round(ll.lng * SCALE - MAP.zero), Y: Math.round(MAP.zero + ll.lat * SCALE) });
+const [[px0, py0], [px1, py1]] = MAP.pixelBounds;
+const bounds = L.latLngBounds([-py1, px0], [-py0, px1]);
+const landBounds = L.latLngBounds([-870, 150], [-150, 690]);
 
-const bounds = L.latLngBounds([0, 0], [H, W]);
 const map = L.map('map', {
   crs: L.CRS.Simple,
-  minZoom: -2,
-  maxZoom: 3,
-  zoomSnap: 0.25,
-  maxBounds: bounds.pad(0.25),
-  attributionControl: true,
+  minZoom: -1,
+  maxZoom: 8,
+  zoomSnap: 0.5,
+  maxBounds: bounds.pad(0.1),
   zoomControl: false,
+  preferCanvas: true,
 });
 L.control.zoom({ position: 'topright' }).addTo(map);
-L.imageOverlay(MAP.image, bounds).addTo(map);
-map.fitBounds(bounds);
 map.attributionControl.setPrefix(false);
-map.attributionControl.addAttribution(MAP.isPlaceholder ? 'Illustrative placeholder map' : 'Map image: see README');
+L.tileLayer(MAP.tiles, {
+  tileSize: 256,
+  minNativeZoom: 0,
+  maxNativeZoom: MAP.maxNativeZoom,
+  minZoom: -1,
+  maxZoom: 8,
+  bounds,
+  noWrap: true,
+  attribution: MAP.attribution,
+}).addTo(map);
+map.fitBounds(landBounds);
 
-if (MAP.isPlaceholder) {
-  document.querySelector('#placeholderNotice').innerHTML =
-    '<strong>Work in progress.</strong> The map is an illustrative placeholder and pins with a dashed outline are not verified yet. See the README to swap in a real map and fix positions.';
-} else {
-  document.querySelector('#placeholderNotice').remove();
+document.querySelector('#placeholderNotice').innerHTML =
+  '<strong>About the pins.</strong> Shops, banks, jewelers and other services sit on real named places from the community map. Trophy steps that need an exact in-game spot (meditation, drone races, strangers) are not mapped yet. Dashed pins have not been checked in-game.';
+
+// Region labels
+const labelLayer = L.layerGroup().addTo(map);
+for (const l of locations.labels || []) {
+  L.marker(toLatLng(l.X, l.Y), {
+    interactive: false,
+    keyboard: false,
+    icon: L.divIcon({ className: 'map-label-wrap', html: `<span class="map-label ${l.county ? 'county' : ''}">${escapeHtml(l.name)}</span>`, iconSize: [0, 0] }),
+  }).addTo(labelLayer);
 }
+const syncLabels = () => {
+  const z = map.getZoom();
+  document.querySelector('#map').classList.toggle('show-towns', z >= 1);
+};
+map.on('zoomend', syncLabels);
+syncLabels();
+
+// Places layer: every named landmark from the community map, loaded on demand.
+let places = null;
+const placesLayer = L.layerGroup();
+async function loadPlaces() {
+  if (places) return places;
+  const res = await fetch('data/places.json');
+  places = (await res.json()).places.map(([id, name, X, Y, tags]) => ({ id, name, X, Y, tags }));
+  for (const pl of places) {
+    L.circleMarker(toLatLng(pl.X, pl.Y), { radius: 3.5, color: '#0b0f17', weight: 1, fillColor: '#e8ecf4', fillOpacity: 0.85 })
+      .bindTooltip(escapeHtml(pl.name), { direction: 'top' })
+      .addTo(placesLayer);
+  }
+  return places;
+}
+loadPlaces().then(() => renderSearchResults());
 
 // ---- Pins ------------------------------------------------------------------
 const prefs = store.get().prefs;
 const visibleCats = new Set(prefs.visibleCats || categories.map((c) => c.id));
 const markers = new Map(); // id -> { pin, marker }
+let layer = ['all', 'trophy', 'items'].includes(params.get('layer')) ? params.get('layer') : prefs.layer || 'all';
+const inLayer = (catId) => layer === 'all' || [layer, 'both'].includes((catById[catId] || catById.custom).layer);
 
 function allPins() {
-  return [...locations.pins, ...store.get().customPins];
+  return [...locations.pins, ...store.get().customPins.filter((p) => p.X != null)];
 }
 
 function iconFor(pin) {
@@ -69,13 +110,13 @@ function popupHtml(pin) {
   const cat = catById[pin.category] || catById.custom;
   const linked = [pin.trophy, ...(pin.also || [])].filter(Boolean).map((id) => trophyById[id]).filter(Boolean);
   const found = store.isFound(pin.id);
-  const regionName = pin.region ? pin.region.replace(/-/g, ' ') : '';
+  const regionName = pin.area || '';
   return `
     <div class="popup">
       <div class="popup-cat" style="--c:${cat.color}">${cat.glyph} ${escapeHtml(cat.label)}${regionName ? ` · <span class="region">${escapeHtml(regionName)}</span>` : ''}</div>
       <h3>${escapeHtml(pin.title)}</h3>
       <p>${escapeHtml(pin.description)}</p>
-      ${pin.verified ? '<span class="badge ok">Verified location</span>' : '<span class="badge warn">Placeholder position</span>'}
+      ${pin.verified ? '<span class="badge ok">Checked in-game</span>' : pin.basis === 'best-guess' ? '<span class="badge warn">Best guess</span>' : pin.custom ? '<span class="badge warn">Your pin</span>' : '<span class="badge info">Real place, not yet checked in-game</span>'}
       ${linked.map((t) => `<a class="trophy-link tier-${t.tier}" href="./trophies.html#${t.id}">🏆 ${escapeHtml(t.name)}</a>`).join('')}
       <div class="popup-actions">
         <button data-act="found" data-id="${escapeHtml(pin.id)}" class="${found ? 'done' : 'primary'}">${found ? '✓ Found' : 'Mark as found'}</button>
@@ -87,13 +128,14 @@ function popupHtml(pin) {
 
 function matches(pin) {
   if (!visibleCats.has(pin.category)) return false;
+  if (!trophyFilter && !inLayer(pin.category)) return false;
   if (document.querySelector('#hideFound').checked && store.isFound(pin.id)) return false;
   if (document.querySelector('#verifiedOnly').checked && !pin.verified) return false;
   if (trophyFilter && pin.trophy !== trophyFilter && !(pin.also || []).includes(trophyFilter)) return false;
   const q = document.querySelector('#search').value.trim().toLowerCase();
   if (q) {
     const t = pin.trophy && trophyById[pin.trophy];
-    const hay = `${pin.title} ${pin.description} ${pin.region || ''} ${catById[pin.category]?.label || ''} ${t ? t.name : ''}`.toLowerCase();
+    const hay = `${pin.title} ${pin.description} ${pin.area || ''} ${catById[pin.category]?.label || ''} ${t ? t.name : ''}`.toLowerCase();
     if (!hay.includes(q)) return false;
   }
   return true;
@@ -106,7 +148,7 @@ function render() {
     seen.add(pin.id);
     let entry = markers.get(pin.id);
     if (!entry) {
-      const marker = L.marker(toLatLng(pin.x, pin.y), { icon: iconFor(pin), title: pin.title, riseOnHover: true });
+      const marker = L.marker(toLatLng(pin.X, pin.Y), { icon: iconFor(pin), title: pin.title, riseOnHover: true });
       marker.bindPopup(() => popupHtml(pin), { maxWidth: 300 });
       entry = { pin, marker };
       markers.set(pin.id, entry);
@@ -133,11 +175,12 @@ function renderSidebar(pins) {
     c.total++;
     if (store.isFound(p.id)) c.found++;
   }
-  const groups = [...new Set(categories.map((c) => c.group))];
+  const shownCats = categories.filter((c) => inLayer(c.id));
+  const groups = [...new Set(shownCats.map((c) => c.group))];
   document.querySelector('#categories').innerHTML = groups
     .map(
       (g) => `<h3>${escapeHtml(g)}</h3>` +
-        categories
+        shownCats
           .filter((c) => c.group === g)
           .map((c) => {
             const n = counts[c.id] || { total: 0, found: 0 };
@@ -149,6 +192,23 @@ function renderSidebar(pins) {
           .join(''),
     )
     .join('');
+
+  document.querySelectorAll('#layerSwitch button').forEach((b) => b.classList.toggle('active', b.dataset.layer === layer));
+  const byTrophy = document.querySelector('#byTrophy');
+  byTrophy.hidden = layer !== 'trophy';
+  if (layer === 'trophy') {
+    const rows = trophyData.trophies
+      .map((t) => ({ t, ps: pins.filter((p) => p.trophy === t.id || (p.also || []).includes(t.id)) }))
+      .filter((r) => r.ps.length);
+    byTrophy.innerHTML = '<h3>By trophy</h3>' + rows
+      .map(({ t, ps }) => {
+        const f = ps.filter((p) => store.isFound(p.id)).length;
+        const name = t.hidden && !store.isEarned(t.id) && !prefs.spoilers ? `Hidden ${t.category} trophy` : t.name;
+        return `<a class="trophy-row ${trophyFilter === t.id ? 'on' : ''}" href="?trophy=${t.id}" data-trophy="${t.id}">
+          <span class="tier-icon tier-${t.tier}">●</span><span class="name">${escapeHtml(name)}</span><span class="count">${f}/${ps.length}</span></a>`;
+      })
+      .join('');
+  }
 
   const relevant = pins.filter((p) => !trophyFilter || p.trophy === trophyFilter || (p.also || []).includes(trophyFilter));
   const found = relevant.filter((p) => store.isFound(p.id)).length;
@@ -178,7 +238,7 @@ document.querySelector('#trophyFilter').addEventListener('click', (e) => {
   trophyFilter = null;
   history.replaceState(null, '', location.pathname);
   render();
-  map.fitBounds(bounds);
+  map.fitBounds(landBounds);
 });
 for (const id of ['#hideFound', '#verifiedOnly']) {
   const el = document.querySelector(id);
@@ -188,7 +248,60 @@ for (const id of ['#hideFound', '#verifiedOnly']) {
     render();
   });
 }
-document.querySelector('#search').addEventListener('input', render);
+document.querySelector('#search').addEventListener('input', () => {
+  render();
+  renderSearchResults();
+});
+function renderSearchResults() {
+  const box = document.querySelector('#searchResults');
+  const q = document.querySelector('#search').value.trim().toLowerCase();
+  if (q.length < 2 || !places) {
+    box.innerHTML = '';
+    return;
+  }
+  const hits = places.filter((p) => p.name.toLowerCase().includes(q)).slice(0, 8);
+  box.innerHTML = hits.length
+    ? '<h3>Places</h3>' + hits.map((p) => `<button class="place-hit" data-place="${escapeHtml(p.id)}">${escapeHtml(p.name)}</button>`).join('')
+    : '';
+}
+document.querySelector('#searchResults').addEventListener('click', (e) => {
+  const id = e.target.dataset.place;
+  const pl = id && places.find((p) => p.id === id);
+  if (!pl) return;
+  const ll = toLatLng(pl.X, pl.Y);
+  map.setView(ll, 4);
+  L.popup().setLatLng(ll).setContent(`<div class="popup"><div class="popup-cat" style="--c:#e8ecf4">Place</div><h3>${escapeHtml(pl.name)}</h3></div>`).openOn(map);
+});
+const placesToggle = document.querySelector('#showPlaces');
+placesToggle.checked = !!prefs.showPlaces;
+const syncPlaces = async () => {
+  if (placesToggle.checked) {
+    await loadPlaces();
+    placesLayer.addTo(map);
+  } else placesLayer.remove();
+};
+placesToggle.addEventListener('change', () => {
+  store.setPref('showPlaces', placesToggle.checked);
+  syncPlaces();
+});
+syncPlaces();
+document.querySelector('#layerSwitch').addEventListener('click', (e) => {
+  const l = e.target.dataset.layer;
+  if (!l) return;
+  layer = l;
+  store.setPref('layer', l);
+  render();
+});
+document.querySelector('#byTrophy').addEventListener('click', (e) => {
+  const a = e.target.closest('[data-trophy]');
+  if (!a) return;
+  e.preventDefault();
+  trophyFilter = a.dataset.trophy;
+  history.replaceState(null, '', `?trophy=${trophyFilter}`);
+  render();
+  const ll = [...markers.values()].filter((m) => map.hasLayer(m.marker)).map((m) => m.marker.getLatLng());
+  if (ll.length) map.fitBounds(L.latLngBounds(ll).pad(0.3), { maxZoom: 4 });
+});
 document.querySelector('#showAll').addEventListener('click', () => {
   categories.forEach((c) => visibleCats.add(c.id));
   store.setPref('visibleCats', [...visibleCats]);
@@ -236,14 +349,14 @@ addBtn.addEventListener('click', () => {
 
 map.on('click', (e) => {
   if (!adding) return;
-  const { x, y } = fromLatLng(e.latlng);
+  const { X, Y } = fromLatLng(e.latlng);
   const opts = categories.map((c) => `<option value="${c.id}" ${c.id === 'custom' ? 'selected' : ''}>${escapeHtml(c.label)}</option>`).join('');
   const trophyOpts = ['<option value="">No trophy</option>', ...trophyData.trophies.map((t) => `<option value="${t.id}">${escapeHtml(t.name)}</option>`)].join('');
   const form = L.popup({ maxWidth: 300 })
     .setLatLng(e.latlng)
     .setContent(`
       <form class="popup add-form">
-        <h3>New pin at ${x}, ${y}</h3>
+        <h3>New pin at X ${X}, Y ${Y}</h3>
         <input name="title" placeholder="Title" required />
         <select name="category">${opts}</select>
         <select name="trophy">${trophyOpts}</select>
@@ -260,8 +373,8 @@ map.on('click', (e) => {
       category: fd.get('category'),
       title: fd.get('title'),
       description: fd.get('description'),
-      x,
-      y,
+      X,
+      Y,
       verified: fd.get('verified') === 'on',
       custom: true,
     };
@@ -274,8 +387,8 @@ map.on('click', (e) => {
 });
 
 map.on('mousemove', (e) => {
-  const { x, y } = fromLatLng(e.latlng);
-  document.querySelector('#coords').textContent = `x ${x}, y ${y}`;
+  const { X, Y } = fromLatLng(e.latlng);
+  document.querySelector('#coords').textContent = `X ${X}, Y ${Y}`;
 });
 
 // ---- Import / export -------------------------------------------------------
@@ -299,13 +412,13 @@ render();
 // Focus on a trophy's pins or a single pin from the URL.
 if (trophyFilter) {
   const ll = [...markers.values()].filter((m) => map.hasLayer(m.marker)).map((m) => m.marker.getLatLng());
-  if (ll.length) map.fitBounds(L.latLngBounds(ll).pad(0.3), { maxZoom: 1 });
+  if (ll.length) map.fitBounds(L.latLngBounds(ll).pad(0.3), { maxZoom: 4 });
 }
 const focus = params.get('pin');
 if (focus && markers.get(focus)) {
   const m = markers.get(focus).marker;
   if (!map.hasLayer(m)) m.addTo(map);
-  map.setView(m.getLatLng(), 1);
+  map.setView(m.getLatLng(), 4);
   m.openPopup();
 }
 

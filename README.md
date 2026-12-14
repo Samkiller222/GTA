@@ -20,39 +20,41 @@ npm run build      # static site in dist/
 
 The build is plain static files, so it can be hosted anywhere. `.github/workflows/pages.yml` deploys to GitHub Pages on pushes to `main`/`master` once Pages is set to "GitHub Actions" in the repo settings.
 
-## What's real and what's placeholder
+## Where the map and pins come from
 
-| Part | Status |
+| Part | Source |
 | --- | --- |
-| Trophy names, tiers, requirements | Compiled from published trophy lists (see sources on the Trophies page). Each trophy has a `status`: `confirmed`, `partial` or `unknown`. Descriptions are written for this project. |
-| Map image | **Placeholder.** `public/map/leonida-placeholder.svg` is an original illustration with the region names from Rockstar's announcements. It is not to scale. |
-| Pin positions | **Placeholder.** All 91 pins have `"verified": false` and are shown with a dashed outline. Counts (18 meditation spots, 14 drone races, 8 garages, 5 vaults, 9 gang ops, 9 activity types) come from the trophy requirements; positions do not. |
-| Cards and WAiNK | No pins yet. |
+| Base map | Community-made GTA VI map tiles from [gtadb.org](https://map.gtadb.org), **CC BY 4.0**. See `THIRD_PARTY_LICENSES.md`. |
+| Region labels, place search, "show all named places" | gtadb.org GTA VI Landmarks Data, **CC BY 4.0**. |
+| Banks, jewelers, shops, gun stores, mod shops, Pay 'n' Spray, dealerships, VCIA, bowling, Ocean Beach | Pins placed on real named places from that data, linked to the trophies they help with. None are marked as checked in-game yet. |
+| Meditation spots, drone races, stranger strands, gang operations, garages, cards, WAiNK | **Not mapped yet.** Exact in-game positions aren't in any openly licensed source yet. Add them with "Add my own pin". |
+| Trophy names, tiers, requirements | Compiled from published trophy lists (see the Trophies page). Each trophy has a `status`: `confirmed`, `partial` or `unknown`. Descriptions are written for this project. |
 
-No tiles, pin data, artwork or text were copied from other map sites.
+The map's pin layers are split into **Trophy events & interactions** (trophy spots, strangers, banks, gang ops, shops, jewelers) and **Items** (collectibles, activities, services), with a switch at the top of the sidebar. The Trophy events view also lists each trophy that has pins.
+
+No art, tiles or pin data were copied from Map Genie or other map sites that don't allow reuse.
 
 ## Filling in the data
 
-### Swap the map
-1. Put an image you have the right to use in `public/map/` (PNG, JPG, WebP or SVG).
-2. In `src/config.js`, set `image`, `width` and `height` to that image's path and pixel size, and set `isPlaceholder: false`.
-3. Pin positions are pixels on the image (top-left is `0,0`), so re-place them on the new map.
-
 ### Add or fix pins
-The quickest way is in the app: hover the map to read `x, y` in the sidebar, or use **Add my own pin**, then **Copy JSON** in the pin's popup and paste it into `src/data/locations.json`.
+Pins use GTA VI world coordinates (`X` east, `Y` north), the same system as map.gtadb.org. Hover the map to read `X, Y` in the sidebar, or use **Add my own pin**, then **Copy JSON** in the pin's popup and paste it into `src/data/locations.json`.
 
 ```json
-{"id":"meditation-1","category":"meditation","title":"Meditation spot 1 of 18","description":"…","region":"vice-city","x":717,"y":950,"verified":true,"trophy":"positive-mental-attitude"}
+{"id":"meditation-1","category":"meditation","title":"Meditation spot 1 of 18","description":"…","area":"Vice Beach","X":1714,"Y":1042,"verified":true,"trophy":"positive-mental-attitude"}
 ```
 
-- `category` is an id from `src/data/categories.json`.
-- `trophy` (and optional `also: [...]`) links the pin to trophies, which powers "Show on map" on the Trophies page.
-- Set `verified: true` once you've checked it in-game; the dashed outline goes away.
+- `category` is an id from `src/data/categories.json` (its `layer` decides whether it shows under Trophy events or Items).
+- `trophy` (and optional `also: [...]`) links the pin to trophies. This powers "Show on map" on the Trophies page.
+- Set `verified: true` once you've checked it in-game.
+
+### Update the map tiles
+Pull the latest tiles from https://github.com/rolux/gtadb.org (`maps/tiles/6/day`) and copy each `{z}/{z},{y},{x}.jpg` to `public/tiles/{z}/{x}/{y}.jpg`. Keep the attribution.
 
 ### Fix trophies
 Edit `src/data/trophies.json`. Each entry has `name`, `tier`, `hidden`, `category`, `status`, `requirement`, `guide` (tips), and optionally `target` and `missable`. Run `npm run validate` after editing.
 
 ## Links
 - Map filtered to one trophy: `index.html?trophy=top-fun`
-- Map focused on one pin: `index.html?pin=bank-1`
+- Map focused on one pin: `index.html?pin=trophy-spot-ocean-beach`
+- Map opened on the trophy layer: `index.html?layer=trophy`
 - Trophy card: `trophies.html#maximum-withdrawal`

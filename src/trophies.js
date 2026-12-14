@@ -65,8 +65,8 @@ function card(t) {
       ${
         pins.length
           ? `<a class="map-link" href="./index.html?trophy=${t.id}">📍 Show on map · ${found}/${pins.length} pins found</a>`
-          : ['collectibles'].includes(t.category)
-            ? `<a class="map-link muted" href="./index.html">📍 No pins yet, add them on the map</a>`
+          : t.pins
+            ? `<span class="map-link muted">📍 Exact spots not mapped yet. Add them with "Add my own pin" on the map.</span>`
             : ''
       }
     </div>
