@@ -26,13 +26,14 @@ The build is plain static files, so it can be hosted anywhere. `.github/workflow
 | --- | --- |
 | Base map | Community-made GTA VI map tiles from [gtadb.org](https://map.gtadb.org), **CC BY 4.0**. See `THIRD_PARTY_LICENSES.md`. |
 | Region labels, place search, "show all named places" | gtadb.org GTA VI Landmarks Data, **CC BY 4.0**. |
-| Banks, jewelers, shops, gun stores, mod shops, Pay 'n' Spray, dealerships, VCIA, bowling, Ocean Beach | Pins placed on real named places from that data, linked to the trophies they help with. None are marked as checked in-game yet. |
-| Meditation spots, drone races, stranger strands, gang operations, garages, cards, WAiNK | **Not mapped yet.** Exact in-game positions aren't in any openly licensed source yet. Add them with "Add my own pin". |
+| Banks, jewelers, shops, gun stores, mod shops, Pay 'n' Spray, dealerships, race tracks | Pins on real named places from that data, linked to the trophies they help with. |
+| Meditation spots, Top Fun drone sites, garages, gang operations, stranger missions, WAiNK scans, some collectible cards | Location *facts* (place names and areas) from published trophy guides (PowerPyx, Gaming.net, gta6location.org, Duuro Plays, GTA Boom, TheClick.gg), placed by hand on the matching community-map place. Each pin names its info source. Pins with `"basis": "approximate"` sit in the right area but not the exact spot. |
+| Arcades, most of the 480 cards, about 70 of the WAiNK scans | Not mapped yet: no named location to match on the community map. |
 | Trophy names, tiers, requirements | Compiled from published trophy lists (see the Trophies page). Each trophy has a `status`: `confirmed`, `partial` or `unknown`. Descriptions are written for this project. |
 
 The map's pin layers are split into **Trophy events & interactions** (trophy spots, strangers, banks, gang ops, shops, jewelers) and **Items** (collectibles, activities, services), with a switch at the top of the sidebar. The Trophy events view also lists each trophy that has pins.
 
-No art, tiles or pin data were copied from Map Genie or other map sites that don't allow reuse.
+No art, tiles or pin coordinates were copied from Map Genie or other map sites that don't allow reuse. Guides were used only for facts about where things are.
 
 ## Filling in the data
 
