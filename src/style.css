@@ -180,3 +180,23 @@ code { background: var(--panel-2); padding: 1px 5px; border-radius: 4px; }
   .sidebar.collapsed { margin-left: -290px; }
   .trophy-header h1 { font-size: 26px; }
 }
+
+/* Pin-set switch and by-trophy list */
+.layer-switch { display: flex; background: var(--panel-2); border: 1px solid var(--line); border-radius: 9px; padding: 3px; gap: 3px; }
+.layer-switch button { flex: 1; border: none; background: transparent; padding: 6px 4px; font-size: 13px; color: var(--muted); }
+.layer-switch button.active { background: linear-gradient(135deg, var(--accent), #c13cff); color: #fff; font-weight: 600; }
+.trophy-row { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 6px; text-decoration: none; color: var(--text); font-size: 13.5px; }
+.trophy-row:hover, .trophy-row.on { background: var(--panel-2); }
+.trophy-row.on { outline: 1px solid var(--accent); }
+.trophy-row .tier-icon { font-size: 12px; }
+.trophy-row .name { flex: 1; }
+.trophy-row .count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* Map labels and place search */
+.map-label { color: #fff; font-weight: 700; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0,0,0,.8); transform: translate(-50%, -50%); position: absolute; pointer-events: none; display: none; }
+.map-label.county { display: block; font-size: 15px; letter-spacing: 3px; color: #f4ecd8; }
+.show-towns .map-label { display: block; }
+.badge.info { background: #10283a; color: #7cc4ef; }
+.search-results { display: flex; flex-direction: column; gap: 3px; }
+.search-results:empty { display: none; }
+.place-hit { text-align: left; font-size: 13px; padding: 5px 8px; }

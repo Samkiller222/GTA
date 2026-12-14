@@ -1,9 +1,17 @@
-// Map image settings. To use a different map, put the image in /public/map/
-// and change `image` plus `width`/`height` (its size in pixels). Pin x/y values
-// in src/data/locations.json are pixel positions on that image, top-left = 0,0.
+// Base map: "GTA VI Map Tiles" by gtadb.org and contributors, CC BY 4.0
+// (https://map.gtadb.org, https://creativecommons.org/licenses/by/4.0/).
+// Tiles are stored unchanged in public/tiles/{z}/{x}/{y}.jpg (zoom 0-5),
+// renamed from gtadb's {z}/{z},{y},{x}.jpg layout.
+//
+// Coordinates: pins use GTA VI world units (X east, Y north), the same system
+// as map.gtadb.org. At tile zoom 0 the 32768-unit world is 1024 px wide.
 export const MAP = {
-  image: 'map/leonida-placeholder.svg',
-  width: 1000,
-  height: 1300,
-  isPlaceholder: true,
+  tiles: 'tiles/{z}/{x}/{y}.jpg',
+  maxNativeZoom: 5,
+  worldSize: 32768,
+  zero: 16384,
+  // Area covered by the tiles, in zoom-0 pixels.
+  pixelBounds: [[0, 0], [768, 1024]],
+  attribution:
+    'Map tiles &amp; place data: <a href="https://map.gtadb.org" target="_blank" rel="noopener">gtadb.org</a> and contributors, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>',
 };

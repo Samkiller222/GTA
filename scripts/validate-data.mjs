@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const read = (p) => JSON.parse(readFileSync(new URL(`../src/data/${p}`, import.meta.url)));
 const { trophies, meta } = read('trophies.json');
-const { pins, meta: mapMeta } = read('locations.json');
+const { pins } = read('locations.json');
 const categories = read('categories.json');
 
 const errors = [];
@@ -24,7 +24,7 @@ for (const p of pins) {
   pinIds.add(p.id);
   if (!catIds.has(p.category)) errors.push(`${p.id}: unknown category ${p.category}`);
   for (const t of [p.trophy, ...(p.also || [])].filter(Boolean)) if (!trophyIds.has(t)) errors.push(`${p.id}: unknown trophy ${t}`);
-  if (!(p.x >= 0 && p.x <= mapMeta.width && p.y >= 0 && p.y <= mapMeta.height)) errors.push(`${p.id}: position outside the map`);
+  if (!(Math.abs(p.X) <= 16000 && Math.abs(p.Y) <= 16000)) errors.push(`${p.id}: X/Y missing or outside the world`);
 }
 
 const verified = pins.filter((p) => p.verified).length;
