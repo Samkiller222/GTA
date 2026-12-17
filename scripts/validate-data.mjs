@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const read = (p) => JSON.parse(readFileSync(new URL(`../src/data/${p}`, import.meta.url)));
 const { trophies, meta } = read('trophies.json');
-const pins = [...read('locations.json').pins, ...read('gtadb-pins.json').pins];
+const pins = [...read('locations.json').pins, ...read('collectibles.json').pins, ...read('gtadb-pins.json').pins];
 const categories = read('categories.json');
 
 const errors = [];

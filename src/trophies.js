@@ -4,6 +4,7 @@ import { renderNav, CREDITS_HTML } from './nav.js';
 import trophyData from './data/trophies.json';
 import locations from './data/locations.json';
 import gtadbPins from './data/gtadb-pins.json';
+import collectibles from './data/collectibles.json';
 
 renderNav('trophies');
 
@@ -23,7 +24,7 @@ const CATEGORY_LABELS = {
 const STATUS_LABELS = { confirmed: 'Confirmed', partial: 'Partly confirmed', unknown: 'Needs info' };
 const TIER_ICON = { platinum: '◆', gold: '●', silver: '●', bronze: '●' };
 
-const pinsFor = (id) => [...locations.pins, ...gtadbPins.pins, ...store.get().customPins].filter((p) => p.trophy === id || (p.also || []).includes(id));
+const pinsFor = (id) => [...locations.pins, ...collectibles.pins, ...gtadbPins.pins, ...store.get().customPins].filter((p) => p.trophy === id || (p.also || []).includes(id));
 
 const catSel = document.querySelector('#catSel');
 catSel.innerHTML += Object.entries(CATEGORY_LABELS)
