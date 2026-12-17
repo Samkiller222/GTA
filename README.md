@@ -25,10 +25,12 @@ The build is plain static files, so it can be hosted anywhere. `.github/workflow
 | Part | Source |
 | --- | --- |
 | Base map | Community-made GTA VI map tiles from [gtadb.org](https://map.gtadb.org), **CC BY 4.0**. See `THIRD_PARTY_LICENSES.md`. |
-| Region labels, place search, "show all named places" | gtadb.org GTA VI Landmarks Data, **CC BY 4.0**. |
-| Banks, jewelers, shops, gun stores, mod shops, Pay 'n' Spray, dealerships, race tracks | Pins on real named places from that data, linked to the trophies they help with. |
-| Meditation spots, Top Fun drone sites, garages, gang operations, stranger missions, WAiNK scans, some collectible cards | Location *facts* (place names and areas) from published trophy guides (PowerPyx, Gaming.net, gta6location.org, Duuro Plays, GTA Boom, TheClick.gg), placed by hand on the matching community-map place. Each pin names its info source. Pins with `"basis": "approximate"` sit in the right area but not the exact spot. |
-| Arcades, most of the 480 cards, about 70 of the WAiNK scans | Not mapped yet: no named location to match on the community map. |
+| Region labels, place search, "show all places" (6,600+ landmarks with real-world counterparts) | gtadb.org GTA VI Landmarks Data, **CC BY 4.0**, imported with `scripts/import-gtadb.mjs`. |
+| Banks, jewelers, shops, gun stores, mod shops, Pay 'n' Spray, race tracks, and the "Places (gtadb.org)" layers (gas stations, food, bars, stores, pawn shops, car washes, sports, transport, public services, landmarks) | Pins on real places from that data, chosen by their `#` tags. Hand-made ones are in `src/data/locations.json`; the rest are generated into `src/data/gtadb-pins.json`. |
+| Meditation spots, Top Fun drone sites, garages, gang operations, stranger missions, WAiNK scans | Location *facts* (place names and areas) from published trophy guides (PowerPyx, Gaming.net, gta6location.org, Duuro Plays, TheClick.gg, TheGameExtras), placed by hand on the matching community-map place. Each pin names its info source. Pins with `"basis": "approximate"` sit in the right area but not the exact spot. |
+| Arcades, the 480 collectible cards, about 70 of the WAiNK scans | Not mapped yet. |
+
+GTA BOOM asked that their markers and research not be used, so nothing on this map comes from them. Thanks to [GTA BOOM](https://www.gtaboom.com/) for research help; their GTA 6 guides are linked from the site's credits.
 | Trophy names, tiers, requirements | Compiled from published trophy lists (see the Trophies page). Each trophy has a `status`: `confirmed`, `partial` or `unknown`. Descriptions are written for this project. |
 
 The map's pin layers are split into **Trophy events & interactions** (trophy spots, strangers, banks, gang ops, shops, jewelers) and **Items** (collectibles, activities, services), with a switch at the top of the sidebar. The Trophy events view also lists each trophy that has pins.
@@ -47,6 +49,18 @@ Pins use GTA VI world coordinates (`X` east, `Y` north), the same system as map.
 - `category` is an id from `src/data/categories.json` (its `layer` decides whether it shows under Trophy events or Items).
 - `trophy` (and optional `also: [...]`) links the pin to trophies. This powers "Show on map" on the Trophies page.
 - Set `verified: true` once you've checked it in-game.
+
+### Update the gtadb.org place data
+gtadb.org asks people not to fetch live data from the site, so pull it with git:
+
+```bash
+git clone --depth 1 --filter=blob:none --sparse https://github.com/rolux/gtadb.org ../gtadb.org
+git -C ../gtadb.org sparse-checkout set map/data/6
+node scripts/import-gtadb.mjs ../gtadb.org
+npm run validate
+```
+
+This rewrites `public/data/places.json` and `src/data/gtadb-pins.json`, and moves hand-made pins in `locations.json` to their landmark's latest position. Tag-to-category rules are at the top of the script.
 
 ### Update the map tiles
 Pull the latest tiles from https://github.com/rolux/gtadb.org (`maps/tiles/6/day`) and copy each `{z}/{z},{y},{x}.jpg` to `public/tiles/{z}/{x}/{y}.jpg`. Keep the attribution.

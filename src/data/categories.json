@@ -17,5 +17,15 @@
   {"id": "modshop", "label": "Mod shops", "layer": "items", "group": "Services", "color": "#60a5fa", "glyph": "⚙"},
   {"id": "paynspray", "label": "Pay 'n' Spray", "layer": "items", "group": "Services", "color": "#34d399", "glyph": "✦"},
   {"id": "garage", "label": "Garage properties", "layer": "items", "group": "Property", "color": "#94a3b8", "glyph": "▤"},
+  {"id": "gas", "label": "Gas stations", "layer": "items", "group": "Places (gtadb.org)", "color": "#facc15", "glyph": "⛁"},
+  {"id": "food", "label": "Food", "layer": "items", "group": "Places (gtadb.org)", "color": "#fb923c", "glyph": "♨"},
+  {"id": "nightlife", "label": "Bars & clubs", "layer": "items", "group": "Places (gtadb.org)", "color": "#c084fc", "glyph": "♪"},
+  {"id": "store", "label": "Stores & services", "layer": "items", "group": "Places (gtadb.org)", "color": "#38bdf8", "glyph": "◈"},
+  {"id": "pawn", "label": "Pawn & loan shops", "layer": "items", "group": "Places (gtadb.org)", "color": "#eab308", "glyph": "♦"},
+  {"id": "carwash", "label": "Car washes", "layer": "items", "group": "Places (gtadb.org)", "color": "#22d3ee", "glyph": "≈"},
+  {"id": "sport", "label": "Sports & fitness", "layer": "items", "group": "Places (gtadb.org)", "color": "#4ade80", "glyph": "●"},
+  {"id": "transport", "label": "Airports & stations", "layer": "items", "group": "Places (gtadb.org)", "color": "#94a3b8", "glyph": "✈"},
+  {"id": "public", "label": "Police, hospital & jail", "layer": "items", "group": "Places (gtadb.org)", "color": "#60a5fa", "glyph": "✚"},
+  {"id": "landmark", "label": "Landmarks & sights", "layer": "items", "group": "Places (gtadb.org)", "color": "#f9a8d4", "glyph": "▲"},
   {"id": "custom", "label": "My pins", "layer": "both", "group": "Mine", "color": "#ffffff", "glyph": "+"}
 ]
