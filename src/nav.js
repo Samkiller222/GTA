@@ -14,8 +14,17 @@ export const CREDITS_HTML = `
   by gtadb.org and contributors, licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.
   Changes: tiles renamed, landmark data filtered and turned into pins.</p>
   <p>Thanks to <a href="https://www.gtaboom.com/" target="_blank" rel="noopener">GTA BOOM</a> for research help. Their GTA 6 guides are worth a read.</p>
-  <p>Collectible locations (magazines, cards, special vehicles and weapons) are summarised from the text guides of
+  <p>Collectible, secret and wildlife locations are summarised from text guides by
   <a href="https://www.powerpyx.com/" target="_blank" rel="noopener">PowerPyx</a>,
   <a href="https://conquestcapped.com/guides/gta-6/unique-weapons/" target="_blank" rel="noopener">Conquest Capped</a>,
-  <a href="https://metaforge.app/gta-6/gta-6-standout-vehicles-locations" target="_blank" rel="noopener">MetaForge</a> and
-  <a href="https://www.itechpost.com/" target="_blank" rel="noopener">iTechPost</a>, then placed by hand on gtadb.org landmarks.</p>`;
+  <a href="https://metaforge.app/gta-6/gta-6-standout-vehicles-locations" target="_blank" rel="noopener">MetaForge</a>,
+  <a href="https://www.itechpost.com/" target="_blank" rel="noopener">iTechPost</a>,
+  <a href="https://games.gg/grand-theft-auto-vi/" target="_blank" rel="noopener">games.gg</a>,
+  <a href="https://beebom.com/gta-6-luxury-watches-locations/" target="_blank" rel="noopener">Beebom</a>,
+  <a href="https://holdtoreset.com/gta-6-no-flusher-tags-all-15-locations/" target="_blank" rel="noopener">Hold to Reset</a>,
+  <a href="https://beatcopgame.com/all-gta-6-tattoo-magazine-locations-for-jason-and-lucia/" target="_blank" rel="noopener">Beat Cop</a>,
+  <a href="https://www.gfinityesports.com/article/gta-6-all-33-underwater-discoveries-locations-guide" target="_blank" rel="noopener">Gfinity</a>,
+  <a href="https://gamertagmythras.com/blog/gta-6/gta-6-easter-eggs-secrets" target="_blank" rel="noopener">Gamertag Mythras</a>,
+  <a href="https://theloadout.com/" target="_blank" rel="noopener">The Loadout</a> and
+  <a href="https://duuro.net/blog/gta-6-waink-locations" target="_blank" rel="noopener">Duuro Plays</a>,
+  then placed by hand on gtadb.org landmarks.</p>`;
