@@ -3,13 +3,17 @@ import 'leaflet/dist/leaflet.css';
 import './style.css';
 import { MAP } from './config.js';
 import { store, downloadText, escapeHtml } from './store.js';
-import { renderNav } from './nav.js';
+import { renderNav, CREDITS_HTML } from './nav.js';
 import categories from './data/categories.json';
 import locations from './data/locations.json';
+import gtadbPins from './data/gtadb-pins.json';
 import trophyData from './data/trophies.json';
 
 renderNav('map');
+document.querySelector('#credits').innerHTML = CREDITS_HTML;
 
+const GTADB = 'https://map.gtadb.org/#VI,';
+const builtInPins = [...locations.pins, ...gtadbPins.pins];
 const catById = Object.fromEntries(categories.map((c) => [c.id, c]));
 const trophyById = Object.fromEntries(trophyData.trophies.map((t) => [t.id, t]));
 const params = new URLSearchParams(location.search);
@@ -79,7 +83,7 @@ fetch('tiles/index.json')
 map.fitBounds(landBounds);
 
 document.querySelector('#placeholderNotice').innerHTML =
-  '<strong>About the pins.</strong> Pins sit on real named places from the community map, using locations reported by trophy guides. Ones marked <em>Approximate</em> are in the right area but not on the exact spot. Dashed pins have not been checked in-game yet.';
+  '<strong>About the pins.</strong> Pins sit on real places from the gtadb.org community map. Trophy pins use locations reported by trophy guides. Ones marked <em>Approximate</em> are in the right area but not on the exact spot. Dashed pins have not been checked in-game yet.';
 
 // Region labels
 const labelLayer = L.layerGroup().addTo(map);
@@ -97,16 +101,41 @@ const syncLabels = () => {
 map.on('zoomend', syncLabels);
 syncLabels();
 
-// Places layer: every named landmark from the community map, loaded on demand.
+// Places layer: every GTA VI landmark from gtadb.org (CC BY 4.0), loaded on demand.
 let places = null;
 const placesLayer = L.layerGroup();
+const placeTitle = (name) => (name.trim() ? name.replace(/^\s*\?/, 'Unnamed place') : 'Unnamed place');
+function placePopupHtml(pl) {
+  const [title, ...area] = placeTitle(pl.name).split(',');
+  const tags = pl.tags.map((t) => t.replace(/^#/, '')).filter((t, i, a) => a.indexOf(t) === i);
+  const badges = [
+    pl.flags.includes('demolished') && '<span class="badge warn">Demolished in later footage</span>',
+    pl.flags.includes('closed') && '<span class="badge warn">Closed</span>',
+    pl.flags.includes('enterable') && '<span class="badge info">Enterable</span>',
+  ].filter(Boolean).join(' ');
+  const real = pl.real
+    ? `<p class="real">Real-world counterpart${pl.flags.includes('unconfirmed') ? ' (unconfirmed)' : ''}: ${pl.ll ? `<a href="https://www.google.com/maps/search/?api=1&query=${pl.ll[0]},${pl.ll[1]}" target="_blank" rel="noopener">${escapeHtml(pl.real)}</a>` : escapeHtml(pl.real)}</p>`
+    : '';
+  return `<div class="popup">
+    <div class="popup-cat" style="--c:#94a0b8">Place${area.length ? ` · <span class="region">${escapeHtml(area.join(',').trim())}</span>` : ''}</div>
+    <h3>${escapeHtml(title)}</h3>
+    ${tags.length ? `<p class="tags">${tags.map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join(' ')}</p>` : ''}
+    ${real}${badges}
+    <div class="info-src"><a href="${GTADB}${encodeURIComponent(pl.id)}" target="_blank" rel="noopener">${escapeHtml(pl.id)} on map.gtadb.org</a> · photos and edits there · CC BY 4.0</div>
+  </div>`;
+}
 async function loadPlaces() {
   if (places) return places;
   const res = await fetch('data/places.json');
-  places = (await res.json()).places.map(([id, name, X, Y, tags]) => ({ id, name, X, Y, tags }));
+  places = (await res.json()).places.map(([id, name, X, Y, tags, real, ll, flags]) => ({
+    id, name, X, Y, tags, real, ll, flags,
+    hay: `${name} ${real} ${tags.join(' ')}`.toLowerCase(),
+  }));
   for (const pl of places) {
-    L.circleMarker(toLatLng(pl.X, pl.Y), { radius: 3.5, color: '#0b0f17', weight: 1, fillColor: '#e8ecf4', fillOpacity: 0.85 })
-      .bindTooltip(escapeHtml(pl.name), { direction: 'top' })
+    const gone = pl.flags.includes('demolished');
+    L.circleMarker(toLatLng(pl.X, pl.Y), { radius: 3.5, color: '#0b0f17', weight: 1, fillColor: gone ? '#7b8494' : '#e8ecf4', fillOpacity: 0.85 })
+      .bindTooltip(escapeHtml(placeTitle(pl.name)), { direction: 'top' })
+      .bindPopup(() => placePopupHtml(pl), { maxWidth: 300 })
       .addTo(placesLayer);
   }
   return places;
@@ -116,12 +145,18 @@ loadPlaces().then(() => renderSearchResults());
 // ---- Pins ------------------------------------------------------------------
 const prefs = store.get().prefs;
 const visibleCats = new Set(prefs.visibleCats || categories.map((c) => c.id));
+// Categories added after the visitor saved their filters start switched on.
+if (prefs.visibleCats) {
+  const known = new Set(prefs.knownCats || ['trophy-spot', 'stranger', 'bank', 'gang-op', 'shop', 'jewelry', 'meditation', 'card', 'waink', 'activity', 'drone-race', 'race', 'fishing', 'arcade', 'gun-store', 'modshop', 'paynspray', 'garage', 'custom']);
+  for (const c of categories) if (!known.has(c.id)) visibleCats.add(c.id);
+}
+store.setPref('knownCats', categories.map((c) => c.id));
 const markers = new Map(); // id -> { pin, marker }
 let layer = ['all', 'trophy', 'items'].includes(params.get('layer')) ? params.get('layer') : prefs.layer || 'all';
 const inLayer = (catId) => layer === 'all' || [layer, 'both'].includes((catById[catId] || catById.custom).layer);
 
 function allPins() {
-  return [...locations.pins, ...store.get().customPins.filter((p) => p.X != null)];
+  return [...builtInPins, ...store.get().customPins.filter((p) => p.X != null)];
 }
 
 function iconFor(pin) {
@@ -147,7 +182,9 @@ function popupHtml(pin) {
       <h3>${escapeHtml(pin.title)}</h3>
       <p>${escapeHtml(pin.description)}</p>
       ${pin.verified ? '<span class="badge ok">Checked in-game</span>' : pin.basis === 'best-guess' ? '<span class="badge warn">Best guess</span>' : pin.basis === 'approximate' ? '<span class="badge warn">Approximate: right area, exact spot not pinned</span>' : pin.custom ? '<span class="badge warn">Your pin</span>' : '<span class="badge info">Real place, not yet checked in-game</span>'}
+      ${pin.realWorld ? `<p class="real">Real-world counterpart: ${escapeHtml(pin.realWorld)}</p>` : ''}
       ${pin.info ? `<div class="info-src">Location info: ${escapeHtml(pin.info)}${pin.source ? ' · position: gtadb.org' : ''}</div>` : ''}
+      ${pin.source?.startsWith('gtadb:') ? `<div class="info-src"><a href="${GTADB}${encodeURIComponent(pin.source.slice(6))}" target="_blank" rel="noopener">${escapeHtml(pin.source.slice(6))} on map.gtadb.org</a> · CC BY 4.0</div>` : ''}
       ${linked.map((t) => `<a class="trophy-link tier-${t.tier}" href="./trophies.html#${t.id}">🏆 ${escapeHtml(t.name)}</a>`).join('')}
       <div class="popup-actions">
         <button data-act="found" data-id="${escapeHtml(pin.id)}" class="${found ? 'done' : 'primary'}">${found ? '✓ Found' : 'Mark as found'}</button>
@@ -290,9 +327,9 @@ function renderSearchResults() {
     box.innerHTML = '';
     return;
   }
-  const hits = places.filter((p) => p.name.toLowerCase().includes(q)).slice(0, 8);
+  const hits = places.filter((p) => p.hay.includes(q)).slice(0, 8);
   box.innerHTML = hits.length
-    ? '<h3>Places</h3>' + hits.map((p) => `<button class="place-hit" data-place="${escapeHtml(p.id)}">${escapeHtml(p.name)}</button>`).join('')
+    ? '<h3>Places</h3>' + hits.map((p) => `<button class="place-hit" data-place="${escapeHtml(p.id)}">${escapeHtml(placeTitle(p.name))}</button>`).join('')
     : '';
 }
 document.querySelector('#searchResults').addEventListener('click', (e) => {
@@ -301,7 +338,7 @@ document.querySelector('#searchResults').addEventListener('click', (e) => {
   if (!pl) return;
   const ll = toLatLng(pl.X, pl.Y);
   map.setView(ll, 4);
-  L.popup().setLatLng(ll).setContent(`<div class="popup"><div class="popup-cat" style="--c:#e8ecf4">Place</div><h3>${escapeHtml(pl.name)}</h3></div>`).openOn(map);
+  L.popup({ maxWidth: 300 }).setLatLng(ll).setContent(placePopupHtml(pl)).openOn(map);
 });
 const placesToggle = document.querySelector('#showPlaces');
 placesToggle.checked = !!prefs.showPlaces;

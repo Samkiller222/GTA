@@ -1,8 +1,9 @@
 import './style.css';
 import { store, escapeHtml } from './store.js';
-import { renderNav } from './nav.js';
+import { renderNav, CREDITS_HTML } from './nav.js';
 import trophyData from './data/trophies.json';
 import locations from './data/locations.json';
+import gtadbPins from './data/gtadb-pins.json';
 
 renderNav('trophies');
 
@@ -22,7 +23,7 @@ const CATEGORY_LABELS = {
 const STATUS_LABELS = { confirmed: 'Confirmed', partial: 'Partly confirmed', unknown: 'Needs info' };
 const TIER_ICON = { platinum: '◆', gold: '●', silver: '●', bronze: '●' };
 
-const pinsFor = (id) => [...locations.pins, ...store.get().customPins].filter((p) => p.trophy === id || (p.also || []).includes(id));
+const pinsFor = (id) => [...locations.pins, ...gtadbPins.pins, ...store.get().customPins].filter((p) => p.trophy === id || (p.also || []).includes(id));
 
 const catSel = document.querySelector('#catSel');
 catSel.innerHTML += Object.entries(CATEGORY_LABELS)
@@ -128,6 +129,7 @@ document.querySelector('#sources').innerHTML = `
   <p>Trophy names and requirements are compiled from published trophy lists, with descriptions written for this site. Right now: ${statusCounts.join(', ')}.
   Edit <code>src/data/trophies.json</code> to correct or fill anything in.</p>
   <ul>${meta.sources.map((s) => `<li><a href="${s.url}" target="_blank" rel="noopener">${escapeHtml(s.name)}</a></li>`).join('')}</ul>
+  ${CREDITS_HTML}
   <p class="hint">Last reviewed ${meta.lastReviewed}. Unofficial fan project, not affiliated with Rockstar Games, Take-Two or Sony.</p>`;
 
 store.onChange(render);
