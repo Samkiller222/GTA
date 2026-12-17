@@ -7,13 +7,14 @@ import { renderNav, CREDITS_HTML } from './nav.js';
 import categories from './data/categories.json';
 import locations from './data/locations.json';
 import gtadbPins from './data/gtadb-pins.json';
+import collectibles from './data/collectibles.json';
 import trophyData from './data/trophies.json';
 
 renderNav('map');
 document.querySelector('#credits').innerHTML = CREDITS_HTML;
 
 const GTADB = 'https://map.gtadb.org/#VI,';
-const builtInPins = [...locations.pins, ...gtadbPins.pins];
+const builtInPins = [...locations.pins, ...collectibles.pins, ...gtadbPins.pins];
 const catById = Object.fromEntries(categories.map((c) => [c.id, c]));
 const trophyById = Object.fromEntries(trophyData.trophies.map((t) => [t.id, t]));
 const params = new URLSearchParams(location.search);
